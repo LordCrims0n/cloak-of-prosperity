@@ -40,5 +40,5 @@ Copy the `cloak-of-prosperity` folder into `Data/modules/` on your Foundry serve
 - The GM's client removes expired boosts when game time moves and when the world loads, and whispers a "wore off" message. Current Mana is lowered to the new max when Mana Battery or Big Brain ends.
 - **Each patch's bonus is on its Effects tab** (an "On target" Effect, so carrying the patch does nothing). Using the patch from the Cloak applies that Effect: edit the number, the Stat it changes or the duration text ("30 hours", "2 days") there to change one patch.
 - CrawlSpace's own **Use** button (inventory, hotbar, hotlist) is blocked for every Prosperity Patch, so patches can only be used from the Cloak window.
-- Values live in `BOOST_CONFIG` in `scripts/main.js`. After changing them, run `CloakOfProsperity.generateBoostPatches()` as a GM to refresh item text, art and tables. It never makes duplicates.
+- Values live in `BOOST_CONFIG` in `scripts/main.js`. After changing them, run `CloakOfProsperity.generateBoostPatches({ resetEffects: true })` as a GM to rebuild every patch's text and Effect. Without `resetEffects` it refreshes text, art and tables but keeps your Effects tab edits. It never makes duplicates.
 - Art goes in `assets/ProsperityPatches/boosts/<rarity>/<family-name>.webp|png|jpg`. `CloakOfProsperity.boostArtManifest()` lists every path.

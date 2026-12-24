@@ -1596,8 +1596,9 @@ function boostDescription(family, rarity) {
 <p><em>Sew it onto your Cloak of Prosperity before you can use it. Using a patch costs no Action: one per round in combat, one per Check. It burns off when used and frees its space. Ripping it off early destroys it.</em></p>`;
 }
 
-/** GM: create or update every boost patch and add them to the Prosperity Patch tables. Safe to run again. */
-async function generateBoostPatches() {
+/** GM: create or update every boost patch and add them to the Prosperity Patch tables. Safe to run again.
+ *  Keeps edits on each patch's Effects tab; pass { resetEffects: true } to rebuild them from BOOST_CONFIG. */
+async function generateBoostPatches({ resetEffects = false } = {}) {
   if (!game.user.isGM) return ui.notifications.warn("Only a GM can generate boost patches.");
   const art = await findBoostArt();
   const folders = game.folders.filter((f) => f.type === "Item" && f.folder?.name === "Prosperity Patches");
@@ -1630,6 +1631,8 @@ async function generateBoostPatches() {
     const have = item.effects.contents;
     const keep = have.find((e) => !e.transfer && e.getFlag(SCOPE, "boost"));
     const extra = have.filter((e) => e !== keep).map((e) => e.id);
+    // Edits made on the Effects tab are kept unless resetEffects is asked for.
+    if (keep && !resetEffects) continue;
     if (extra.length) await item.deleteEmbeddedDocuments("ActiveEffect", extra);
     if (keep) await keep.update(want);
     else await item.createEmbeddedDocuments("ActiveEffect", [want]);
