@@ -2,7 +2,7 @@
   "id": "cloak-of-prosperity",
   "title": "Cloak of Prosperity (Dungeon Crawler Crimson)",
   "description": "Adds a Cloak slot to the CrawlSpace paper doll and a Cloak of Prosperity window: patch zones (chest, sleeves, back) with size limits, a Pocket for unsewn patches, and item settings to mark any item as a Cloak or a Prosperity Patch.",
-  "version": "1.8.2",
+  "version": "1.8.3",
   "authors": [
     {
       "name": "Dungeon Crawler Crimson (LordCrims0n)"

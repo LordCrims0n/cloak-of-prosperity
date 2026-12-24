@@ -383,16 +383,11 @@ class CloakWindow extends foundry.applications.api.ApplicationV2 {
     const pd = patchData(p);
     const loc = locationOf(p);
     const used = loc?.used;
-    // Only zones big enough for this patch; ones without enough free space right now are shown but greyed out.
+    // Only zones this patch can be sewn onto right now: big enough, with enough free space.
     const cloak = sewn ? null : equippedCloak(this.actor);
     const usage = cloak ? zoneUsage(this.actor, cloak) : {};
-    const fits = sewn ? [] : zones().filter((z) => z.cap >= pd.size);
-    const zoneOptions = fits.map((z) => {
-      const free = z.cap - (usage[z.id] || 0);
-      return free >= pd.size
-        ? `<option value="${z.id}">${esc(z.label)} (${free} free)</option>`
-        : `<option value="${z.id}" disabled>${esc(z.label)} (full)</option>`;
-    }).join("");
+    const fits = sewn ? [] : zones().filter((z) => z.cap - (usage[z.id] || 0) >= pd.size);
+    const zoneOptions = fits.map((z) => `<option value="${z.id}">${esc(z.label)}</option>`).join("");
     return `<div class="cop-patch ${used ? "used" : ""}" draggable="${!sewn}" data-item-id="${p.id}" data-uuid="${p.uuid}"
         style="--cop-color:${pd.color}" data-tooltip="${esc(pd.rarity)} · size ${pd.size}${pd.permanent ? " · Permanent" : ""}${used ? " · Used (trophy)" : ""}${automationSummary(p) ? `<br>${esc(automationSummary(p))}` : ""}">
       <img src="${esc(p.img)}" alt="">
@@ -405,7 +400,7 @@ class CloakWindow extends foundry.applications.api.ApplicationV2 {
              <a data-cop-action="rip" data-tooltip="Rip off (destroys it)"><i class="fa-solid fa-scissors"></i></a>`
           : fits.length
             ? `<select data-cop-action="sew" data-tooltip="Sew onto…"><option value="">Sew…</option>${zoneOptions}</select>`
-            : `<select disabled data-tooltip="Size ${pd.size} is bigger than any zone on the Cloak"><option>Too big</option></select>`}
+            : `<select disabled data-tooltip="${zones().some((z) => z.cap >= pd.size) ? `No zone has ${pd.size} free space right now` : `Size ${pd.size} is bigger than any zone on the Cloak`}"><option>${zones().some((z) => z.cap >= pd.size) ? "No room" : "Too big"}</option></select>`}
           ${sewn ? "" : `
              <a data-cop-action="takeOut" data-tooltip="Take out of pocket"><i class="fa-solid fa-arrow-right-from-bracket"></i></a>`}
       </span>
