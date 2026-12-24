@@ -1368,6 +1368,7 @@ const BOOST_CONFIG = {
     mana: { name: "Mana Battery",  kind: "mana", key: "system.mana.bonus",           label: "Maximum Mana",     icon: "icons/svg/lightning.svg" },
   },
   artFolder: "assets/ProsperityPatches/boosts",
+  flatArtFolder: "assets/ProsperityPatches/new42",
   flavor: {
     str: [
       "Sponsored by a protein powder that is legally distinct from protein.",
@@ -1576,17 +1577,21 @@ function registerBoostHooks() {
   });
 }
 
+/** Art for boost patches: either <artFolder>/<rarity>/<family>.png or a flat <flatArtFolder>/<rarity>-<family>.png. */
 async function findBoostArt() {
   const FP = foundry.applications.apps.FilePicker.implementation;
+  const slug = (n) => n.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  const base = (f) => decodeURIComponent(f.split("/").pop()).replace(/\.(webp|png|jpe?g)$/i, "").toLowerCase();
+  const list = async (dir) => { try { return (await FP.browse("data", dir)).files; } catch { return []; } };
   const art = {};
   for (const rarity of BOOST_RARITY_ORDER) {
-    let files = [];
-    try { files = (await FP.browse("data", `${BOOST_CONFIG.artFolder}/${rarity}`)).files; } catch { continue; }
-    for (const f of files) {
-      const base = decodeURIComponent(f.split("/").pop()).replace(/\.(webp|png|jpe?g)$/i, "").toLowerCase();
-      for (const [family, fam] of Object.entries(BOOST_CONFIG.families)) {
-        if (base === fam.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")) art[`${family}|${rarity}`] = f;
-      }
+    for (const f of await list(`${BOOST_CONFIG.artFolder}/${rarity}`)) {
+      for (const [family, fam] of Object.entries(BOOST_CONFIG.families)) if (base(f) === slug(fam.name)) art[`${family}|${rarity}`] = f;
+    }
+  }
+  for (const f of await list(BOOST_CONFIG.flatArtFolder)) {
+    for (const rarity of BOOST_RARITY_ORDER) for (const [family, fam] of Object.entries(BOOST_CONFIG.families)) {
+      if (base(f) === `${rarity}-${slug(fam.name)}`) art[`${family}|${rarity}`] = f;
     }
   }
   return art;
@@ -1641,6 +1646,7 @@ async function generateBoostPatches({ resetEffects = false } = {}) {
   for (const item of game.items.filter((i) => boostOf(i))) {
     const { family, rarity } = boostOf(item);
     const want = boostEffectData(family, rarity, item.img);
+    for (const e of item.effects) if (e.img !== item.img && (!e.img || e.img.startsWith("icons/") || art[`${family}|${rarity}`])) await e.update({ img: item.img });
     const have = item.effects.contents;
     const keep = have.find((e) => !e.transfer && e.getFlag(SCOPE, "boost"));
     const extra = have.filter((e) => e !== keep).map((e) => e.id);

@@ -61,3 +61,7 @@ Copy the `cloak-of-prosperity` folder into `Data/modules/` on your Foundry serve
 ## v1.8.3
 
 - The Sew menu only lists zones the patch can go on right now (big enough and with room). If none, it shows "No room" or "Too big".
+
+## v1.8.4
+
+- Boost patch art is also read from `assets/ProsperityPatches/new42/<rarity>-<family>.png` (e.g. `rare-big-brain.png`).
