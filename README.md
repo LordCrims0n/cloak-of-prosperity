@@ -1,6 +1,6 @@
 # Cloak of Prosperity
 
-> **Personal project.** This is LordCrims0n's own creation, made for personal use in his home Dungeon Crawler Crimson campaign. It is **not monetized in any way**: it isn't sold, there are no paid tiers, donations or ads, and it's not part of any commercial product. It's public only so his Foundry server can install and update it, and it's not for distribution or use by others. All rights reserved; see [LICENSE](LICENSE).
+> **Personal project.** This is LordCrims0n's own creation, made for personal use in his home Dungeon Crawler Crimson campaign. It is **not monetized in any way**: it isn't sold, there are no paid tiers, donations or ads, and it's not part of any commercial product.
 
 > **AI-created.** This module was written by Claude (Anthropic) for the Dungeon Crawler Crimson campaign.
 
