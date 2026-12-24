@@ -1433,7 +1433,8 @@ function boostText(family, value) {
 }
 
 function boostItemName(family, rarity) {
-  return `${BOOST_CONFIG.rarities[rarity].label} Prosperity Patch — ${BOOST_CONFIG.families[family].name}`;
+  // Just the family name ("Big Brain"); the rarity shows in the colour, tooltip, tags and description.
+  return BOOST_CONFIG.families[family].name;
 }
 
 function formatWorldTime(t) {
@@ -1649,7 +1650,7 @@ async function generateBoostPatches({ resetEffects = false } = {}) {
       .map((i) => ({ type: "document", documentUuid: i.uuid, name: i.name, img: i.img, weight: 1, range: [999, 999] }));
     if (add.length) { await table.createEmbeddedDocuments("TableResult", add); added += add.length; }
     const sorted = table.results.contents.sort((a, b) => (a.range[0] || 9999) - (b.range[0] || 9999));
-    await table.updateEmbeddedDocuments("TableResult", sorted.map((res, i) => ({ _id: res.id, range: [i + 1, i + 1], weight: 1, img: all.find((x) => x.uuid === res.documentUuid)?.img ?? res.img })));
+    await table.updateEmbeddedDocuments("TableResult", sorted.map((res, i) => { const it = all.find((x) => x.uuid === res.documentUuid); return { _id: res.id, range: [i + 1, i + 1], weight: 1, img: it?.img ?? res.img, name: it?.name ?? res.name }; }));
     await table.update({ formula: `1d${sorted.length}` });
   }
   const summary = { created: created.length, updated: toUpdate.length, effects, tableResultsAdded: added, art: Object.keys(art).length };
