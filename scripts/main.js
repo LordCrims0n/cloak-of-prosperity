@@ -1433,8 +1433,8 @@ function boostText(family, value) {
 }
 
 function boostItemName(family, rarity) {
-  // Just the family name ("Big Brain"); the rarity shows in the colour, tooltip, tags and description.
-  return BOOST_CONFIG.families[family].name;
+  // "Big Brain - Common": the family name, then the rarity, so the six of a family can be told apart.
+  return `${BOOST_CONFIG.families[family].name} - ${BOOST_CONFIG.rarities[rarity].label}`;
 }
 
 function formatWorldTime(t) {
