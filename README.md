@@ -30,7 +30,7 @@ Configure Settings → Cloak of Prosperity: hide patches from inventory, sewing 
 ## Install
 Copy the `cloak-of-prosperity` folder into `Data/modules/` on your Foundry server, restart Foundry, then turn the module on under **Manage Modules**.
 
-## Boost patches (v1.6.0)
+## Boost patches (v1.6.0+, Effects tab since v1.7.0)
 
 42 timed boost patches: Gym Rat (STR), Thick Skull (CON), Quick Feet (DEX), Big Brain (INT), Silver Tongue (CHA), Ironclad (DR) and Mana Battery (max Mana), each at Common, Uncommon, Rare, Epic, Legendary and Celestial.
 
@@ -38,5 +38,7 @@ Copy the `cloak-of-prosperity` folder into `Data/modules/` on your Foundry serve
 - Adds a buff Active Effect for 30 in-dungeon hours of game time (108,000 seconds), counted from use. Bonuses go to `attributes.<stat>.bonus`, `dr.bonus` and `mana.bonus`, which CrawlSpace recalculates every time, so base values never change.
 - Same family doesn't stack: stronger replaces weaker, same refreshes the timer, weaker is refused and not used up.
 - The GM's client removes expired boosts when game time moves and when the world loads, and whispers a "wore off" message. Current Mana is lowered to the new max when Mana Battery or Big Brain ends.
+- **Each patch's bonus is on its Effects tab** (an "On target" Effect, so carrying the patch does nothing). Using the patch from the Cloak applies that Effect: edit the number, the Stat it changes or the duration text ("30 hours", "2 days") there to change one patch.
+- CrawlSpace's own **Use** button (inventory, hotbar, hotlist) is blocked for every Prosperity Patch, so patches can only be used from the Cloak window.
 - Values live in `BOOST_CONFIG` in `scripts/main.js`. After changing them, run `CloakOfProsperity.generateBoostPatches()` as a GM to refresh item text, art and tables. It never makes duplicates.
 - Art goes in `assets/ProsperityPatches/boosts/<rarity>/<family-name>.webp|png|jpg`. `CloakOfProsperity.boostArtManifest()` lists every path.

@@ -1450,40 +1450,87 @@ function boostAutomation(b) {
   };
 }
 
+/** Seconds in an effect duration ({value, units}); a day is one dungeon day on this world's calendar. */
+function durationSeconds(d) {
+  const v = Number(d?.value);
+  if (!Number.isFinite(v) || v <= 0) return null;
+  const c = game.time.calendar?.days ?? {};
+  const minute = Number(c.secondsPerMinute) || 60, hour = minute * (Number(c.minutesPerHour) || 60), day = hour * (Number(c.hoursPerDay) || 24);
+  return v * ({ seconds: 1, minutes: minute, hours: hour, days: day }[d.units] ?? NaN) || null;
+}
+
+/** Seconds from duration text such as "30 hours" or "2 days" (what the Effects tab shows on a patch). */
+function textSeconds(text) {
+  const m = String(text ?? "").match(/(\d+(?:\.\d+)?)\s*(second|minute|hour|day)s?/i);
+  return m ? durationSeconds({ value: Number(m[1]), units: `${m[2].toLowerCase()}s` }) : null;
+}
+
+/** The effect stored on a boost patch's Effects tab (applied on use, never while carried). */
+function boostEffectOf(item) {
+  return item.effects?.find((e) => !e.transfer) ?? null;
+}
+
+/** Strength of a boost effect, for the no-stacking rule: the biggest number it adds. */
+function effectStrength(changes) {
+  return Math.max(0, ...(changes ?? []).map((c) => Number(c.value) || 0));
+}
+
+function boostEffectData(family, rarity, img) {
+  const fam = BOOST_CONFIG.families[family];
+  const value = boostValue(family, rarity);
+  return {
+    name: `${fam.name}: ${boostText(family, value)}`,
+    img: img || fam.icon,
+    transfer: false,
+    system: { conditionType: "buff", changes: [{ key: fam.key, type: "add", value: String(value) }], durationText: `${BOOST_HOURS()} hours` },
+    flags: { [SCOPE]: { boost: { family, rarity } } },
+  };
+}
+
 async function applyBoost(actor, item) {
   const b = boostOf(item);
   const fam = BOOST_CONFIG.families[b.family];
-  const value = boostValue(b.family, b.rarity);
+  const stored = boostEffectOf(item)?.toObject();
+  const src = stored ?? boostEffectData(b.family, b.rarity, item.img);
+  const changes = src.system?.changes ?? [];
+  if (!changes.length) {
+    ui.notifications.warn(`${item.name} has no bonus on its Effects tab, so nothing would happen. It wasn't used.`);
+    return CANCEL;
+  }
+  const value = effectStrength(changes);
+  const seconds = durationSeconds(src.duration) ?? textSeconds(src.system?.durationText) ?? BOOST_CONFIG.durationSeconds;
   const now = game.time.worldTime;
-  const expires = now + BOOST_CONFIG.durationSeconds;
+  const expires = now + seconds;
   const ends = formatWorldTime(expires);
+  const hours = Math.round((seconds / 3600) * 10) / 10;
   const existing = actor.effects.find((e) => e.getFlag(SCOPE, "boost")?.family === b.family);
   let verb = "gets";
   if (existing) {
-    const old = existing.getFlag(SCOPE, "boost");
-    const oldValue = boostValue(old.family, old.rarity) ?? old.value;
+    const oldValue = Number(existing.getFlag(SCOPE, "boost")?.value) || effectStrength(existing.system?.changes);
     if (oldValue > value) {
-      ui.notifications.warn(`${actor.name} already has a stronger ${fam.name} (${boostText(b.family, oldValue)}). This patch would do nothing, so it wasn't used.`);
+      ui.notifications.warn(`${actor.name} already has a stronger ${fam.name} (${existing.name}). This patch would do nothing, so it wasn't used.`);
       return CANCEL;
     }
     verb = oldValue === value ? "refreshes" : "upgrades to";
   }
+  // Name it from the real number, so an edited Effect never shows a stale "+1".
+  const label = changes.length === 1 && changes[0].key === fam.key ? `${fam.name}: ${boostText(b.family, value)}` : (src.name || fam.name);
   const data = {
-    name: `${fam.name}: ${boostText(b.family, value)}`,
-    img: item.img,
-    duration: { value: BOOST_HOURS(), units: "hours" },
+    name: label,
+    img: src.img || item.img,
+    origin: item.uuid,
+    disabled: false,
+    transfer: false,
+    duration: { value: seconds, units: "seconds" },
     start: { time: now },
-    system: {
-      conditionType: "buff",
-      changes: [{ key: fam.key, type: "add", value: String(value) }],
-      durationText: `${BOOST_HOURS()} in-dungeon hours. Ends ${ends}.`,
-    },
+    system: { ...(src.system ?? {}), conditionType: "buff", changes, durationText: `${hours} in-dungeon hours. Ends ${ends}.` },
     flags: { [SCOPE]: { boost: { family: b.family, rarity: b.rarity, value, expires, patch: item.name } } },
   };
   if (existing) await existing.update(data);
   else await actor.createEmbeddedDocuments("ActiveEffect", [data]);
-  const manaNote = fam.kind === "mana" ? " Your current Mana doesn't change; there's just more room to fill." : "";
-  return `<strong>${esc(actor.name)}</strong> ${verb} <strong>${esc(boostText(b.family, value))}</strong> until <strong>${esc(ends)}</strong> (${BOOST_HOURS()} in-dungeon hours).${manaNote}`;
+  const touchesMana = changes.some((c) => c.key === "system.mana.bonus");
+  const manaNote = touchesMana ? " Current Mana doesn't change; there's just more room to fill." : "";
+  return `<strong>${esc(actor.name)}</strong> ${verb} <strong>${esc(label.replace(/^[^:]+:\s*/, ""))}</strong> until <strong>${esc(ends)}</strong> (${hours} in-dungeon hours).${manaNote}`;
 }
 
 /** GM: delete boosts whose time is up. Runs when game time moves and when the world loads. */
@@ -1575,6 +1622,19 @@ async function generateBoostPatches() {
   }
   const created = toCreate.length ? await Item.createDocuments(toCreate) : [];
   if (toUpdate.length) await Item.updateDocuments(toUpdate);
+  // Each patch carries its bonus on its Effects tab (not applied while carried; applied when used).
+  let effects = 0;
+  for (const item of game.items.filter((i) => boostOf(i))) {
+    const { family, rarity } = boostOf(item);
+    const want = boostEffectData(family, rarity, item.img);
+    const have = item.effects.contents;
+    const keep = have.find((e) => !e.transfer && e.getFlag(SCOPE, "boost"));
+    const extra = have.filter((e) => e !== keep).map((e) => e.id);
+    if (extra.length) await item.deleteEmbeddedDocuments("ActiveEffect", extra);
+    if (keep) await keep.update(want);
+    else await item.createEmbeddedDocuments("ActiveEffect", [want]);
+    effects++;
+  }
   let added = 0;
   const all = game.items.filter((i) => boostOf(i));
   for (const rarity of BOOST_RARITY_ORDER) {
@@ -1589,7 +1649,7 @@ async function generateBoostPatches() {
     await table.updateEmbeddedDocuments("TableResult", sorted.map((res, i) => ({ _id: res.id, range: [i + 1, i + 1], weight: 1, img: all.find((x) => x.uuid === res.documentUuid)?.img ?? res.img })));
     await table.update({ formula: `1d${sorted.length}` });
   }
-  const summary = { created: created.length, updated: toUpdate.length, tableResultsAdded: added, art: Object.keys(art).length };
+  const summary = { created: created.length, updated: toUpdate.length, effects, tableResultsAdded: added, art: Object.keys(art).length };
   ui.notifications.info(`Boost patches: ${summary.created} created, ${summary.updated} updated, ${summary.tableResultsAdded} added to tables, ${summary.art} with custom art.`);
   return summary;
 }
@@ -1767,7 +1827,24 @@ function init() {
   globalThis.CloakOfProsperity = api;
 }
 
+/** CrawlSpace's Use (inventory, hotbar, hotlist) would apply a patch's Effect without the Cloak or the stacking rules. */
+function guardPatchUse() {
+  const proto = CONFIG.Item.documentClass.prototype;
+  const orig = proto.use;
+  if (typeof orig !== "function" || orig.copGuard) return;
+  const guarded = async function (...args) {
+    if (this.type === "consumable" && isPatch(this)) {
+      ui.notifications.warn(`${this.name} is a Prosperity Patch. Sew it onto your Cloak of Prosperity and use it from the Cloak window.`);
+      return null;
+    }
+    return orig.apply(this, args);
+  };
+  guarded.copGuard = true;
+  proto.use = guarded;
+}
+
 async function ready() {
+  guardPatchUse();
   registerSocket();
   await migrateWorld();
   await migrateToEquipment();
