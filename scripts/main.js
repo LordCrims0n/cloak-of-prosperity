@@ -383,7 +383,16 @@ class CloakWindow extends foundry.applications.api.ApplicationV2 {
     const pd = patchData(p);
     const loc = locationOf(p);
     const used = loc?.used;
-    const zoneOptions = sewn ? "" : zones().map((z) => `<option value="${z.id}">${esc(z.label)}</option>`).join("");
+    // Only zones big enough for this patch; ones without enough free space right now are shown but greyed out.
+    const cloak = sewn ? null : equippedCloak(this.actor);
+    const usage = cloak ? zoneUsage(this.actor, cloak) : {};
+    const fits = sewn ? [] : zones().filter((z) => z.cap >= pd.size);
+    const zoneOptions = fits.map((z) => {
+      const free = z.cap - (usage[z.id] || 0);
+      return free >= pd.size
+        ? `<option value="${z.id}">${esc(z.label)} (${free} free)</option>`
+        : `<option value="${z.id}" disabled>${esc(z.label)} (full)</option>`;
+    }).join("");
     return `<div class="cop-patch ${used ? "used" : ""}" draggable="${!sewn}" data-item-id="${p.id}" data-uuid="${p.uuid}"
         style="--cop-color:${pd.color}" data-tooltip="${esc(pd.rarity)} · size ${pd.size}${pd.permanent ? " · Permanent" : ""}${used ? " · Used (trophy)" : ""}${automationSummary(p) ? `<br>${esc(automationSummary(p))}` : ""}">
       <img src="${esc(p.img)}" alt="">
@@ -394,7 +403,10 @@ class CloakWindow extends foundry.applications.api.ApplicationV2 {
         ${sewn
           ? `${used ? "" : `<a data-cop-action="use" data-tooltip="Use"><i class="fa-solid fa-bolt"></i></a>`}
              <a data-cop-action="rip" data-tooltip="Rip off (destroys it)"><i class="fa-solid fa-scissors"></i></a>`
-          : `<select data-cop-action="sew" data-tooltip="Sew onto…"><option value="">Sew…</option>${zoneOptions}</select>
+          : fits.length
+            ? `<select data-cop-action="sew" data-tooltip="Sew onto…"><option value="">Sew…</option>${zoneOptions}</select>`
+            : `<select disabled data-tooltip="Size ${pd.size} is bigger than any zone on the Cloak"><option>Too big</option></select>`}
+          ${sewn ? "" : `
              <a data-cop-action="takeOut" data-tooltip="Take out of pocket"><i class="fa-solid fa-arrow-right-from-bracket"></i></a>`}
       </span>
     </div>`;

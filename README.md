@@ -53,3 +53,7 @@ Copy the `cloak-of-prosperity` folder into `Data/modules/` on your Foundry serve
 ## v1.8.1
 
 - New patches go straight into the Cloak's Pocket when the crawler has a Cloak (setting: "Put new patches in the Cloak's Pocket", on by default).
+
+## v1.8.2
+
+- A patch's Sew menu only lists zones big enough for it, with free space shown; zones without room right now are greyed out. A patch too big for every zone shows "Too big".
