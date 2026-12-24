@@ -4,6 +4,8 @@
 
 > **AI-created.** This module was written by Claude (Anthropic) for the Dungeon Crawler Crimson campaign.
 
+> **Personal project.** This is LordCrims0n's own creation, made for personal use in a home game. It is not monetized in any way: it isn't sold, there are no paid tiers or donations, and it's not part of any commercial product.
+
 **Install in Foundry:** Setup → Add-on Modules → Install Module → paste this Manifest URL:
 `https://raw.githubusercontent.com/LordCrims0n/cloak-of-prosperity/main/module.json`
 
