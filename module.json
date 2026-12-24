@@ -1,0 +1,36 @@
+{
+  "id": "cloak-of-prosperity",
+  "title": "Cloak of Prosperity (Dungeon Crawler Crimson)",
+  "description": "Adds a Cloak slot to the CrawlSpace paper doll and a Cloak of Prosperity window: patch zones (chest, sleeves, back) with size limits, a Pocket for unsewn patches, and item settings to mark any item as a Cloak or a Prosperity Patch.",
+  "version": "1.6.0",
+  "authors": [
+    {
+      "name": "Dungeon Crawler Crimson (LordCrims0n)"
+    },
+    {
+      "name": "AI-created with Claude"
+    }
+  ],
+  "compatibility": {
+    "minimum": "13",
+    "verified": "14"
+  },
+  "relationships": {
+    "systems": [
+      {
+        "id": "crawlspace",
+        "type": "system"
+      }
+    ]
+  },
+  "esmodules": [
+    "scripts/main.js"
+  ],
+  "styles": [
+    "styles/cloak.css"
+  ],
+  "socket": true,
+  "url": "https://github.com/LordCrims0n/cloak-of-prosperity",
+  "manifest": "https://raw.githubusercontent.com/LordCrims0n/cloak-of-prosperity/main/module.json",
+  "download": "https://github.com/LordCrims0n/cloak-of-prosperity/archive/refs/tags/v1.6.0.zip"
+}

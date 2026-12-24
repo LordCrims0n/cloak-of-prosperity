@@ -1,0 +1,125 @@
+/* Cloak of Prosperity */
+.cop-window .window-content {
+  padding: 10px;
+  gap: 10px;
+  display: flex;
+  flex-direction: column;
+  color: #e8eef7;
+  background: radial-gradient(circle at 50% 0%, #17304f 0%, #0b1626 70%);
+}
+.cop-window .cop-hint { font-size: 0.8em; opacity: 0.75; font-weight: normal; }
+
+.cop-head { display: flex; align-items: center; gap: 10px; }
+.cop-head img { width: 56px; height: 56px; border: 2px solid #d4af37; border-radius: 6px; object-fit: cover; background: #0004; }
+.cop-head .cop-title { flex: 1; }
+.cop-head h2 { margin: 0; border: none; color: #d4af37; font-size: 1.35em; letter-spacing: 0.05em; text-transform: uppercase; }
+.cop-head .cop-form { font-size: 0.9em; opacity: 0.85; }
+.cop-head-buttons { display: flex; flex-direction: column; gap: 4px; }
+.cop-head-buttons button { font-size: 0.8em; line-height: 1.6; padding: 0 8px; white-space: nowrap; }
+
+.cop-jacket {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+  grid-template-areas:
+    "ls lc rc rs"
+    "bk bk bk bk";
+  gap: 8px;
+}
+.cop-leftSleeve { grid-area: ls; }
+.cop-leftChest { grid-area: lc; }
+.cop-rightChest { grid-area: rc; }
+.cop-rightSleeve { grid-area: rs; }
+.cop-back { grid-area: bk; }
+
+.cop-zone, .cop-pocket {
+  border: 1px solid #3c6ea8;
+  border-radius: 8px;
+  background: #0f2238cc;
+  padding: 6px;
+  min-height: 90px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  min-width: 0;
+}
+.cop-back { min-height: 110px; border-style: double; border-width: 3px; }
+.cop-zone header, .cop-pocket header {
+  display: flex; justify-content: space-between; align-items: center; gap: 6px;
+  font-size: 0.78em; text-transform: uppercase; letter-spacing: 0.06em; font-weight: bold; color: #9cc3ef;
+}
+.cop-pocket header { justify-content: flex-start; }
+.cop-cap { color: #d4af37; }
+.cop-bar { height: 4px; background: #ffffff1a; border-radius: 2px; overflow: hidden; }
+.cop-bar > div { height: 100%; background: linear-gradient(90deg, #d4af37, #f06292); }
+.cop-zone-patches { display: flex; flex-wrap: wrap; gap: 4px; flex: 1; align-content: flex-start; }
+.cop-drop { font-size: 0.75em; opacity: 0.45; font-style: italic; margin: auto; text-align: center; }
+.cop-over { border-color: #d4af37 !important; box-shadow: 0 0 10px #d4af37aa; }
+.cop-pocket footer { font-size: 0.78em; opacity: 0.85; }
+.cop-pocket footer a { color: #d4af37; text-decoration: underline; cursor: pointer; }
+
+.cop-patch {
+  display: flex; align-items: center; gap: 4px;
+  background: #00000055;
+  border: 2px solid var(--cop-color, #d4af37);
+  border-radius: 14px;
+  padding: 2px 6px 2px 2px;
+  font-size: 0.8em;
+  max-width: 100%;
+  min-width: 0;
+}
+.cop-patch[draggable="true"] { cursor: grab; }
+.cop-patch img { width: 22px; height: 22px; border: none; border-radius: 50%; flex: none; }
+.cop-patch .cop-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 1; }
+.cop-patch .cop-size {
+  flex: none; background: var(--cop-color, #d4af37); color: #000; font-weight: bold;
+  border-radius: 8px; padding: 0 5px; font-size: 0.85em;
+}
+.cop-patch .cop-controls { display: flex; align-items: center; gap: 4px; flex: none; }
+.cop-patch .cop-controls a { opacity: 0.7; }
+.cop-patch .cop-controls a:hover { opacity: 1; color: #d4af37; }
+.cop-patch .cop-controls select { height: 20px; font-size: 0.85em; padding: 0 2px; width: 74px; }
+.cop-patch.used { opacity: 0.6; border-style: dashed; }
+.cop-patch.used .cop-name::after { content: " ★"; color: #d4af37; }
+
+.cop-empty { text-align: center; padding: 20px; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.cop-empty > i { font-size: 3em; color: #d4af37; }
+
+/* Crawler sheet */
+.cop-hidden { display: none !important; }
+.inventory-top .cop-open i { color: #d4af37; }
+
+/* Paper doll Cloak slot (top right, above Legs) */
+.doll-stage .cop-doll-slot {
+  position: absolute;
+  left: 320px;
+  top: 23px;
+  width: 77px;
+  height: 77px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.doll-stage .cop-doll-slot img { width: 100%; height: 100%; object-fit: cover; border: none; border-radius: 6px; }
+.doll-stage .cop-doll-slot.filled { box-shadow: 0 0 8px #d4af37aa; }
+
+/* Chat */
+.cop-chat h3 { margin: 0 0 4px; color: #b8860b; }
+.cop-chat .cop-hint { font-size: 0.85em; opacity: 0.8; }
+
+/* Choose a Form dialog: image */
+.cop-form-dialog .cop-form-image { border: 1px solid #3c6ea8; border-radius: 6px; padding: 6px 8px; transition: border-color 0.15s, box-shadow 0.15s; }
+.cop-form-image-row { display: flex; gap: 10px; align-items: flex-start; }
+.cop-form-preview { width: 84px; height: 84px; flex: none; object-fit: cover; border: 2px solid #d4af37; border-radius: 6px; background: #0004; }
+.cop-form-preview.cop-form-preview-empty { opacity: 0.55; border-style: dashed; }
+.cop-form-image-controls { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.cop-form-image-buttons { display: flex; gap: 4px; }
+.cop-form-image-buttons button { flex: 1; line-height: 1.6; font-size: 0.85em; padding: 0 4px; white-space: nowrap; }
+
+/* Automation */
+.cop-chat .cop-auto { border-left: 3px solid #d4af37; padding-left: 6px; }
+.cop-chat .cop-manual { border-left: 3px solid #9cc3ef; padding-left: 6px; font-style: italic; }
+.cop-chat details summary { cursor: pointer; font-size: 0.85em; opacity: 0.8; }
+.cop-pick-list { display: flex; flex-direction: column; gap: 4px; max-height: 260px; overflow-y: auto; }
+.cop-pick-row { display: flex; align-items: center; gap: 6px; }
