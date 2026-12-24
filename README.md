@@ -44,3 +44,8 @@ Copy the `cloak-of-prosperity` folder into `Data/modules/` on your Foundry serve
 - CrawlSpace's own **Use** button (inventory, hotbar, hotlist) is blocked for every Prosperity Patch, so patches can only be used from the Cloak window.
 - Values live in `BOOST_CONFIG` in `scripts/main.js`. After changing them, run `CloakOfProsperity.generateBoostPatches({ resetEffects: true })` as a GM to rebuild every patch's text and Effect. Without `resetEffects` it refreshes text, art and tables but keeps your Effects tab edits. It never makes duplicates.
 - Art goes in `assets/ProsperityPatches/boosts/<rarity>/<family-name>.webp|png|jpg`. `CloakOfProsperity.boostArtManifest()` lists every path.
+
+## v1.8.0
+
+- Players only see the Cloak button (inventory) and the CLOAK slot (paper doll) once their crawler carries a Cloak of Prosperity. GMs always see both.
+- Boost patches are named family then rarity, e.g. **Big Brain - Common**.

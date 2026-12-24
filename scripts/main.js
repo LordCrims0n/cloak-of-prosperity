@@ -511,6 +511,11 @@ class CloakWindow extends foundry.applications.api.ApplicationV2 {
 /* Sheet + paper doll integration                                      */
 /* ------------------------------------------------------------------ */
 
+/** Players only see the Cloak button and slot once they carry a Cloak of Prosperity. GMs always see them. */
+function showCloakUI(actor) {
+  return game.user.isGM || !!actor?.items.some(isCloak);
+}
+
 function decorateCrawlerSheet(app, element) {
   const actor = app.document;
   if (actor?.type !== "crawler") return;
@@ -519,7 +524,7 @@ function decorateCrawlerSheet(app, element) {
 
   // Cloak button in the inventory toolbar
   const top = root.querySelector(".inventory-top");
-  if (top && !top.querySelector(".cop-open")) {
+  if (top && !top.querySelector(".cop-open") && showCloakUI(actor)) {
     const cloak = equippedCloak(actor);
     const btn = document.createElement("button");
     btn.type = "button";
@@ -562,7 +567,7 @@ function decorateDollStage(root, actor) {
     if (removed && m) small.textContent = `${Math.max(0, Number(m[1]) - removed)}/${m[2]}`;
   });
   const stage = root.querySelector(".doll-stage");
-  if (!stage || stage.querySelector(".cop-doll-slot")) return;
+  if (!stage || stage.querySelector(".cop-doll-slot") || !showCloakUI(actor)) return;
   const cloak = equippedCloak(actor);
   const slot = document.createElement("div");
   slot.className = `doll-slot cop-doll-slot ${cloak ? "filled" : ""}`;
