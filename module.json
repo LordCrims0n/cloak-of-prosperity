@@ -32,5 +32,5 @@
   "socket": true,
   "url": "https://github.com/LordCrims0n/cloak-of-prosperity",
   "manifest": "https://raw.githubusercontent.com/LordCrims0n/cloak-of-prosperity/main/module.json",
-  "download": "https://github.com/LordCrims0n/cloak-of-prosperity/archive/refs/tags/v1.6.0.zip"
+  "download": "https://github.com/LordCrims0n/cloak-of-prosperity/archive/refs/heads/main.zip"
 }
