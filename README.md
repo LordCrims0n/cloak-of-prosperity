@@ -49,3 +49,7 @@ Copy the `cloak-of-prosperity` folder into `Data/modules/` on your Foundry serve
 
 - Players only see the Cloak button (inventory) and the CLOAK slot (paper doll) once their crawler carries a Cloak of Prosperity. GMs always see both.
 - Boost patches are named family then rarity, e.g. **Big Brain - Common**.
+
+## v1.8.1
+
+- New patches go straight into the Cloak's Pocket when the crawler has a Cloak (setting: "Put new patches in the Cloak's Pocket", on by default).

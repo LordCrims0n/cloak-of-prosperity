@@ -1718,6 +1718,11 @@ function registerSettings() {
     scope: "world", config: true, type: String, default: "Prosperity Patch",
     onChange: () => renameExistingPatchBoxes(),
   });
+  game.settings.register(MOD, "autoPocket", {
+    name: "Put new patches in the Cloak's Pocket",
+    hint: "When a crawler with a Cloak of Prosperity gets a patch (from a loot box or any other way), it goes straight into the Cloak's Pocket instead of the inventory.",
+    scope: "world", config: true, type: Boolean, default: true,
+  });
   game.settings.register(MOD, "automate", {
     name: "Automate patches when used",
     hint: "Patches with automation heal, add buffs, change gold, Mana, AI Favor, Stats or Skills, and upgrade or grant loot boxes when used. Patches that need a GM ruling post a reminder instead.",
@@ -1808,6 +1813,17 @@ function registerHooks() {
     if (item.type !== "lootBox" || item.system?.boxType !== "Custom") return;
     const name = patchBoxName(item.name);
     if (name) item.updateSource({ name });
+  });
+
+  // New patches (from a loot box, a trade or a drop on the sheet) go straight into the Cloak's Pocket.
+  Hooks.on("createItem", (item, options, userId) => {
+    if (userId !== game.user.id || !game.settings.get(MOD, "autoPocket")) return;
+    const actor = item.parent;
+    if (actor?.documentName !== "Actor" || actor.type !== "crawler" || !isPatch(item) || locationOf(item)) return;
+    const cloak = equippedCloak(actor) ?? actor.items.find(isCloak);
+    if (!cloak) return;
+    item.setFlag(SCOPE, "loc", { cloak: cloak.id, where: "pocket", used: false })
+      .then(() => ui.notifications.info(`${item.name} went into ${actor.name}'s Cloak pocket.`));
   });
 
   const itemChanged = (item) => { if (item.parent?.documentName === "Actor") rerenderFor(item.parent); };
